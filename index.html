@@ -22,7 +22,11 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 24px 16px 20vh; /* مسافة 20% من اسفل الشاشة */
+    /* dvh = ارتفاع الشاشة الفعلي بالموبايل (بدون شريط العنوان)، و vh احتياط للمتصفحات القديمة */
+    height: 100vh;
+    height: 100dvh;
+    padding: 16px 16px 20vh;
+    padding: 16px 16px 20dvh;
     text-align: center;
     position: relative;
   }
@@ -40,6 +44,7 @@
 
   .cat-wrap {
     flex: 1;
+    min-height: 0; /* يسمح للمجموعة تنضغط بدل ما تغطي الكتابة العليا */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -48,7 +53,9 @@
   }
 
   .cat-img {
-    width: min(58vw, 300px);
+    max-width: min(58vw, 300px);
+    max-height: 30vh; /* تصغر بالشاشات القصيرة حتى ما تغطي الكتابة */
+    width: auto;
     border-radius: 50%;
     /* الصورة بنفس لون الخلفية فتندمج وياها */
   }
