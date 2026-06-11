@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فطار 🐱</title>
+<link rel="icon" href="cat.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: #fbd9c5;
+    font-family: 'Cairo', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 16px;
+    text-align: center;
+    position: relative;
+  }
+
+  .top-msg {
+    background: #fff;
+    color: #2b2b2b;
+    font-size: clamp(20px, 5vw, 32px);
+    font-weight: 900;
+    padding: 10px 26px;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.08);
+    margin-top: 12px;
+  }
+
+  .cat-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .cat-img {
+    width: min(58vw, 300px);
+    border-radius: 50%;
+    /* الصورة بنفس لون الخلفية فتندمج وياها */
+  }
+
+  .hello {
+    background: #fff;
+    color: #2b2b2b;
+    font-size: clamp(15px, 3.5vw, 20px);
+    font-weight: 700;
+    padding: 5px 18px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.07);
+  }
+
+  .question {
+    background: #fff;
+    color: #2b2b2b;
+    font-size: clamp(19px, 4.5vw, 28px);
+    font-weight: 900;
+    padding: 8px 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.07);
+  }
+
+  .buttons {
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+    min-height: 60px;
+  }
+
+  .btn {
+    font-family: 'Cairo', sans-serif;
+    font-size: clamp(16px, 4vw, 20px);
+    font-weight: 700;
+    padding: 10px 26px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    transition: transform .15s;
+  }
+
+  #btn-yes {
+    background: #fff;
+    color: #2b2b2b;
+  }
+
+  #btn-yes.escaped {
+    position: fixed;
+    z-index: 50;
+    transition: top .25s ease, left .25s ease;
+  }
+
+  #btn-no {
+    background: #ff8fab;
+    color: #fff;
+  }
+
+  #btn-no:hover { transform: scale(1.08); }
+  #btn-no:active { transform: scale(.95); }
+
+  /* البزازين الفرحانة اللي تطير وقت الاحتفال */
+  .party-cat {
+    position: fixed;
+    width: 110px;
+    border-radius: 18px;
+    z-index: 90;
+    pointer-events: none;
+    animation: pop-bounce 1.2s ease infinite alternate;
+    box-shadow: 0 6px 18px rgba(0,0,0,.15);
+  }
+
+  @keyframes pop-bounce {
+    from { transform: translateY(0) rotate(-6deg) scale(1); }
+    to   { transform: translateY(-22px) rotate(6deg) scale(1.08); }
+  }
+
+  .party-emoji {
+    position: fixed;
+    font-size: 38px;
+    z-index: 90;
+    pointer-events: none;
+    animation: float-up 3s linear forwards;
+  }
+
+  @keyframes float-up {
+    from { transform: translateY(0) rotate(0); opacity: 1; }
+    to   { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .celebrate-msg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: #fff;
+    color: #e2557b;
+    font-size: clamp(24px, 6vw, 40px);
+    font-weight: 900;
+    padding: 16px 36px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.2);
+    z-index: 100;
+    animation: pop-in .5s cubic-bezier(.68,-0.55,.27,1.55) forwards;
+  }
+
+  @keyframes pop-in {
+    to { transform: translate(-50%, -50%) scale(1); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="top-msg">يصير اشرب چايي وحدي؟</div>
+
+  <div class="cat-wrap">
+    <img class="cat-img" src="cat.jpg" alt="بزونة">
+    <div class="hello">هلاووو طهوهتييي</div>
+    <div class="question">راح تبقى ما تحجي وي فقوري 😾؟</div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn" id="btn-yes">اي، باي</button>
+    <button class="btn" id="btn-no">لا خلص صرنا صحبان</button>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+  // ===== زر "اي باي" يشرد من المؤشر =====
+  const btnYes = document.getElementById('btn-yes');
+
+  function escapeBtn() {
+    btnYes.classList.add('escaped');
+    const pad = 20;
+    const maxX = window.innerWidth  - btnYes.offsetWidth  - pad;
+    const maxY = window.innerHeight - btnYes.offsetHeight - pad;
+    btnYes.style.left = (pad + Math.random() * (maxX - pad)) + 'px';
+    btnYes.style.top  = (pad + Math.random() * (maxY - pad)) + 'px';
+  }
+
+  // يشرد قبل ما توصله الماوس، وعلى الموبايل يشرد بأول لمسة
+  btnYes.addEventListener('pointerenter', escapeBtn);
+  btnYes.addEventListener('touchstart', e => { e.preventDefault(); escapeBtn(); }, { passive: false });
+  btnYes.addEventListener('click', e => { e.preventDefault(); escapeBtn(); });
+
+  // يشرد حتى لو المؤشر اقترب منه
+  document.addEventListener('mousemove', e => {
+    const r = btnYes.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    if (Math.hypot(dx, dy) < 90) escapeBtn();
+  });
+
+  // ===== صوت احتفال بالـ Web Audio API =====
+  function playCelebration() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    // نغمة "تادا!" صاعدة
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      const t = ctx.currentTime + i * 0.12;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.5);
+    });
+    // طقطقة احتفال (noise burst)
+    const len = ctx.sampleRate * 0.3;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource();
+    const ngain = ctx.createGain();
+    ngain.gain.value = 0.15;
+    src.buffer = buf;
+    src.connect(ngain).connect(ctx.destination);
+    src.start(ctx.currentTime);
+  }
+
+  // ===== الاحتفال =====
+  const btnNo = document.getElementById('btn-no');
+  let celebrated = false;
+
+  btnNo.addEventListener('click', () => {
+    playCelebration();
+
+    // قصاصات تتطاير من الجهتين
+    const end = Date.now() + 2500;
+    (function frame() {
+      confetti({ particleCount: 5, angle: 60,  spread: 60, origin: { x: 0 },   colors: ['#ff8fab','#fbd9c5','#fff','#ffd166'] });
+      confetti({ particleCount: 5, angle: 120, spread: 60, origin: { x: 1 },   colors: ['#ff8fab','#fbd9c5','#fff','#ffd166'] });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+    confetti({ particleCount: 180, spread: 100, origin: { y: 0.6 } });
+
+    // ايموجيات تطير
+    const emojis = ['😻','🐱','🎉','💖','😺','🥳','🎊','💕'];
+    for (let i = 0; i < 18; i++) {
+      setTimeout(() => {
+        const e = document.createElement('div');
+        e.className = 'party-emoji';
+        e.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        e.style.left = Math.random() * 90 + 'vw';
+        e.style.top = '100vh';
+        document.body.appendChild(e);
+        setTimeout(() => e.remove(), 3000);
+      }, i * 150);
+    }
+
+    if (celebrated) return;
+    celebrated = true;
+
+    // بزازين فرحانة منتشرة عالشاشة
+    const pics = ['happy.jpg', 'cat.jpg', 'happy.jpg', 'cat.jpg', 'happy.jpg', 'cat.jpg'];
+    const spots = [
+      { top: '8%',  left: '6%'  }, { top: '10%', right: '6%'  },
+      { top: '42%', left: '3%'  }, { top: '45%', right: '3%'  },
+      { bottom: '6%', left: '10%' }, { bottom: '6%', right: '10%' },
+    ];
+    pics.forEach((src, i) => {
+      setTimeout(() => {
+        const img = document.createElement('img');
+        img.className = 'party-cat';
+        img.src = src;
+        Object.assign(img.style, spots[i]);
+        img.style.animationDelay = (Math.random() * 0.6) + 's';
+        document.body.appendChild(img);
+      }, i * 200);
+    });
+
+    // رسالة فرح
+    const msg = document.createElement('div');
+    msg.className = 'celebrate-msg';
+    msg.textContent = 'يااااي صرنا صحبان 😻🎉';
+    document.body.appendChild(msg);
+  });
+</script>
+</body>
+</html>
