@@ -45,7 +45,7 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    padding-bottom: 5vh;
+    padding-bottom: 9vh;
   }
 
   .cat-img {
@@ -80,7 +80,7 @@
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-    margin-bottom: 12vh;
+    margin-bottom: 20vh;
     min-height: 60px;
   }
 
@@ -163,16 +163,32 @@
   @keyframes pop-in {
     to { transform: translate(-50%, -50%) scale(1); }
   }
+
+  /* تأثير الكتابة التدريجية */
+  .top-msg, .question {
+    visibility: hidden;
+    min-height: 1.6em;
+    min-width: 2em;
+  }
+
+  .typing::after {
+    content: '|';
+    animation: blink .7s step-end infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
 </style>
 </head>
 <body>
 
-  <div class="top-msg">يصير اشرب چايي وحدي؟</div>
+  <div class="top-msg" data-text="يصير اشرب چايي وحدي؟"></div>
 
   <div class="cat-wrap">
     <img class="cat-img" src="cat.jpg" alt="بزونة">
     <div class="hello">هلاووو طهوهتييي</div>
-    <div class="question">راح تبقى ما تحجي وي فقوري 😾؟</div>
+    <div class="question" data-text="راح تبقى ما تحجي وي فقوري 😾؟"></div>
   </div>
 
   <div class="buttons">
@@ -181,6 +197,32 @@
   </div>
 
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+  // ===== الكتابة التدريجية =====
+  function typeText(el, speed = 80) {
+    return new Promise(resolve => {
+      const chars = Array.from(el.dataset.text); // Array.from حتى الايموجي ما يتقطع
+      el.style.visibility = 'visible';
+      el.classList.add('typing');
+      let i = 0;
+      (function step() {
+        if (i < chars.length) {
+          el.textContent += chars[i++];
+          setTimeout(step, speed);
+        } else {
+          el.classList.remove('typing');
+          resolve();
+        }
+      })();
+    });
+  }
+
+  window.addEventListener('load', async () => {
+    await typeText(document.querySelector('.top-msg'));
+    await new Promise(r => setTimeout(r, 400));
+    await typeText(document.querySelector('.question'));
+  });
+</script>
 <script>
   // ===== زر "اي باي" يشرد من المؤشر =====
   const btnYes = document.getElementById('btn-yes');
